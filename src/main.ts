@@ -1,14 +1,8 @@
-import "./style.css";
+import "@/style.css";
+import { checkSupport } from "@/lib/support";
+import { renderSupportList } from "@/ui/supportList";
 
-const apis = {
-  "Prompt API": "LanguageModel" in window,
-  "Document Picture-in-Picture": "documentPictureInPicture" in window,
-};
+const supportList = document.querySelector<HTMLUListElement>("#support");
+if (!supportList) throw new Error("Missing #support in index.html");
 
-const list = document.querySelector<HTMLUListElement>("#support")!;
-
-for (const [name, supported] of Object.entries(apis)) {
-  const item = document.createElement("li");
-  item.textContent = `${name}: ${supported ? "available" : "not available"}`;
-  list.append(item);
-}
+renderSupportList(supportList, checkSupport(window));
