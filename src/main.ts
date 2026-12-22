@@ -52,7 +52,6 @@ slimForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (model.session) void slimmer.run(model.session, promptInput.value);
 });
-// ⌘/Ctrl + Enter slims. requestSubmit() still checks that the prompt isn't empty.
 promptInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
@@ -60,7 +59,6 @@ promptInput.addEventListener("keydown", (event) => {
   }
 });
 slimElements.cancel.addEventListener("click", () => slimmer.cancel());
-// The status sits by "Slim it", so the button shows a check for 2 seconds too.
 const copyLabel = find("#slim-copy span");
 function showCopied(copied: boolean): void {
   slimElements.copy.toggleAttribute("data-copied", copied);
@@ -69,7 +67,7 @@ function showCopied(copied: boolean): void {
 
 slimElements.copy.addEventListener("click", async () => {
   try {
-    // Only the focused window may copy, which may be the floating one.
+    // The floating window has its own clipboard.
     const view = slimElements.copy.ownerDocument.defaultView ?? window;
     await view.navigator.clipboard.writeText(slimElements.result.textContent);
     showStatus(slimElements, "Copied.");

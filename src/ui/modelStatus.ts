@@ -14,9 +14,7 @@ export interface ModelStatusElements {
 
 interface View {
   message: string;
-  // Download progress from 0 to 1, null hides the bar.
   progress: number | null;
-  // Label of the start button, null hides it.
   start: string | null;
 }
 
@@ -31,7 +29,9 @@ function view(
 function viewOf(state: ModelState): View {
   switch (state.kind) {
     case "checking":
-      return view("Checking the on-device model…");
+    case "loading":
+    case "ready":
+      return view("");
     case "unsupported":
       return view(
         "This browser has no Prompt API. Use desktop Chrome 148 or newer.",
@@ -46,10 +46,6 @@ function viewOf(state: ModelState): View {
         : view("The model needs a one-time download.", "Download model");
     case "downloading":
       return view("Downloading the model…", null, state.loaded);
-    case "loading":
-      return view("Loading the model…");
-    case "ready":
-      return view("Model ready.");
     case "cancelled":
       return view("Cancelled.", "Load model");
     case "error":
@@ -62,13 +58,10 @@ export function renderModelStatus(
   state: ModelState,
 ): void {
   const current = viewOf(state);
-  // While checking and loading, only the small row by "Slim it" shows.
-  // Once the model is ready there is nothing to show.
   const loading = state.kind === "checking" || state.kind === "loading";
   els.loading.hidden = !loading;
   els.section.hidden = loading || state.kind === "ready";
 
-  // Only change the live text when it differs, so screen readers don't repeat it.
   if (els.status.textContent !== current.message)
     els.status.textContent = current.message;
 

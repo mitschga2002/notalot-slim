@@ -3,7 +3,6 @@ export function keepFocus(
   buttons: readonly HTMLElement[],
   update: () => void,
 ): void {
-  // The buttons may be in the floating window, which has its own focus.
   const focused = buttons.find(
     (button) => button === button.ownerDocument.activeElement,
   );

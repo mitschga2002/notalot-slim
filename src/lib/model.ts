@@ -1,10 +1,8 @@
 import { messageOf } from "@/lib/errors";
 import { SYSTEM_PROMPT } from "@/lib/slimPrompt";
 
-// The model's languages. The rewrite must keep the prompt's language.
 const LANGUAGES = ["en", "de", "fr", "es", "ja"];
 
-// availability() and create() need the same options.
 const OPTIONS: LanguageModelCreateCoreOptions = {
   expectedInputs: [{ type: "text", languages: LANGUAGES }],
   expectedOutputs: [{ type: "text", languages: LANGUAGES }],
@@ -21,7 +19,6 @@ export type ModelState =
   | { kind: "cancelled" }
   | { kind: "error"; message: string };
 
-// Checks, downloads and loads the on-device model.
 export class ModelLoader {
   session: LanguageModel | null = null;
   private controller: AbortController | null = null;
@@ -41,7 +38,6 @@ export class ModelLoader {
       if (availability === "unavailable")
         return this.onChange({ kind: "unavailable" });
 
-      // Without a download no click is needed.
       if (availability === "available") return this.load();
       this.onChange({
         kind: "idle",
@@ -72,7 +68,6 @@ export class ModelLoader {
         monitor: (monitor) => {
           monitor.addEventListener("downloadprogress", ({ loaded }) => {
             if (!download) return;
-            // At 1 the download is done and Chrome loads the model.
             this.onChange(
               loaded < 1
                 ? { kind: "downloading", loaded }

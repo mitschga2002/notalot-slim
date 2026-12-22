@@ -1,9 +1,7 @@
-// GPT-4o in ChatGPT, one "Short" benchmark query: 100 input + 300 output tokens.
-// From notalot's data (Jegham et al. 2025), see docs/SOURCES.md.
+// GPT-4o in ChatGPT, one "Short" query (Jegham et al. 2025). See docs/SOURCES.md.
 const QUERY = { energyWh: 0.42693, carbonG: 0.14546, waterMl: 1.94335 };
 const INPUT_TOKENS = 100;
 const OUTPUT_TOKENS = 300;
-// As in notalot: an output token costs 3.5 times an input token.
 const OUTPUT_TOKEN_WEIGHT = 3.5;
 
 const SHARE_PER_INPUT_TOKEN =

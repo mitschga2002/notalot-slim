@@ -1,5 +1,3 @@
-// Moves the tool into an always-on-top window, and back when that window closes.
-// The same elements move, so text, results and running work are kept.
 export async function floatTool(
   tool: HTMLElement,
   onBack: () => void,
@@ -10,7 +8,6 @@ export async function floatTool(
   });
   pip.document.documentElement.lang = document.documentElement.lang;
 
-  // Styles aren't copied to the new window.
   for (const style of document.head.querySelectorAll(
     "style, link[rel='stylesheet']",
   )) {

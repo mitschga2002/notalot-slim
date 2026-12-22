@@ -38,7 +38,6 @@ function messageOf(state: SlimState): string {
 
 const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 });
 
-// A number in a chip, like notalot's home screen.
 function chip(text: string, drawing?: string): HTMLElement {
   const mark = document.createElement("mark");
   mark.textContent = text;
@@ -75,7 +74,7 @@ function detailsOf(tokens: TokenCount): string {
   return `${tokens.before} → ${tokens.after} tokens · ${change} · GPT-4o`;
 }
 
-// Only changes the live text when it differs, so screen readers don't repeat it.
+// Unchanged text isn't set again, so screen readers don't repeat it.
 export function showStatus(els: SlimFormElements, message: string): void {
   if (els.status.textContent !== message) els.status.textContent = message;
 }
@@ -83,7 +82,6 @@ export function showStatus(els: SlimFormElements, message: string): void {
 export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
   showStatus(els, messageOf(state));
 
-  // Model output goes in as text, never as HTML.
   els.result.textContent = "text" in state ? state.text : "";
 
   keepFocus([els.submit, els.cancel], () => {

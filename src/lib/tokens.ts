@@ -3,7 +3,6 @@ export interface TokenCount {
   after: number;
 }
 
-// Counts with the on-device model's tokenizer.
 // Every message adds a few control tokens, so the empty message is subtracted.
 export async function countTokens(
   session: LanguageModel,

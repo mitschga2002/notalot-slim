@@ -10,7 +10,6 @@ export type SlimState =
   | { kind: "too-long" }
   | { kind: "error"; message: string };
 
-// Streams a shorter version of a prompt.
 export class Slimmer {
   private controller: AbortController | null = null;
   private readonly onChange: (state: SlimState) => void;
@@ -20,7 +19,8 @@ export class Slimmer {
   }
 
   async run(session: LanguageModel, prompt: string): Promise<void> {
-    if (this.controller) return; // already running
+    if (this.controller) return;
+    prompt = prompt.trim();
     const controller = new AbortController();
     this.controller = controller;
     const { signal } = controller;
@@ -29,9 +29,9 @@ export class Slimmer {
     this.onChange({ kind: "slimming", text });
 
     try {
-      // A fresh copy per run, so earlier prompts don't mix in.
+      // A fresh copy, so earlier prompts don't mix in.
       run = await session.clone({ signal });
-      const stream = run.promptStreaming(toUserMessage(prompt.trim()), {
+      const stream = run.promptStreaming(toUserMessage(prompt), {
         signal,
       });
       for await (const chunk of stream) {
@@ -40,7 +40,7 @@ export class Slimmer {
       }
       text = text.trim();
       const [before, after] = await Promise.all([
-        countTokens(run, prompt.trim(), signal),
+        countTokens(run, prompt, signal),
         countTokens(run, text, signal),
       ]);
       this.onChange({ kind: "done", text, tokens: { before, after } });
