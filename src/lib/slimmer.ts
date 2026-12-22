@@ -1,0 +1,52 @@
+import { messageOf } from "@/lib/errors";
+import { toUserMessage } from "@/lib/slimPrompt";
+
+export type SlimState =
+  | { kind: "idle" }
+  | { kind: "slimming"; text: string }
+  | { kind: "done"; text: string }
+  | { kind: "cancelled"; text: string }
+  | { kind: "too-long" }
+  | { kind: "error"; message: string };
+
+// Streams a shorter version of a prompt.
+export class Slimmer {
+  private controller: AbortController | null = null;
+  private readonly onChange: (state: SlimState) => void;
+
+  constructor(onChange: (state: SlimState) => void) {
+    this.onChange = onChange;
+  }
+
+  async run(session: LanguageModel, prompt: string): Promise<void> {
+    const controller = new AbortController();
+    this.controller = controller;
+    const { signal } = controller;
+    let text = "";
+    let run: LanguageModel | null = null;
+    this.onChange({ kind: "slimming", text });
+
+    try {
+      // A fresh copy per run, so earlier prompts don't mix in.
+      run = await session.clone({ signal });
+      const stream = run.promptStreaming(toUserMessage(prompt.trim()), { signal });
+      for await (const chunk of stream) {
+        text += chunk;
+        this.onChange({ kind: "slimming", text });
+      }
+      this.onChange({ kind: "done", text: text.trim() });
+    } catch (error) {
+      if (signal.aborted) this.onChange({ kind: "cancelled", text });
+      else if (error instanceof DOMException && error.name === "QuotaExceededError")
+        this.onChange({ kind: "too-long" });
+      else this.onChange({ kind: "error", message: messageOf(error) });
+    } finally {
+      run?.destroy();
+      this.controller = null;
+    }
+  }
+
+  cancel(): void {
+    this.controller?.abort();
+  }
+}

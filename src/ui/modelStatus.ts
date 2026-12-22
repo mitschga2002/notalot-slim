@@ -1,4 +1,5 @@
 import type { ModelState } from "@/lib/model";
+import { keepFocus } from "@/ui/focus";
 
 export interface ModelStatusElements {
   status: HTMLElement;
@@ -6,6 +7,7 @@ export interface ModelStatusElements {
   progress: HTMLProgressElement;
   percent: HTMLElement;
   start: HTMLButtonElement;
+  cancel: HTMLButtonElement;
 }
 
 interface View {
@@ -63,7 +65,6 @@ export function renderModelStatus(
   if (els.status.textContent !== current.message)
     els.status.textContent = current.message;
 
-  els.progressBox.hidden = current.progress === null;
   if (typeof current.progress === "number") {
     els.progress.value = current.progress;
     els.percent.textContent = `${Math.round(current.progress * 100)} %`;
@@ -72,6 +73,9 @@ export function renderModelStatus(
     els.percent.textContent = "";
   }
 
-  els.start.hidden = current.start === null;
-  els.start.textContent = current.start ?? "";
+  keepFocus([els.start, els.cancel], () => {
+    els.progressBox.hidden = current.progress === null;
+    els.start.hidden = current.start === null;
+    els.start.textContent = current.start ?? "";
+  });
 }

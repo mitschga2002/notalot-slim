@@ -25,6 +25,22 @@
         <button type="button" id="model-start" hidden></button>
       </section>
 
+      <section aria-labelledby="slim-heading">
+        <h2 id="slim-heading">Your prompt</h2>
+        <form id="slim-form">
+          <label for="slim-prompt">Prompt to shorten</label>
+          <textarea id="slim-prompt" name="prompt" rows="8" required></textarea>
+          <button type="submit" id="slim-submit" disabled>Slim it</button>
+          <button type="button" id="slim-cancel" hidden>Cancel</button>
+          <p id="slim-status" role="status"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Slim prompt</h2>
+        <div id="slim-result" class="result"></div>
+      </section>
+
       <section aria-labelledby="support-heading">
         <h2 id="support-heading">Browser support</h2>
         <ul id="support"></ul>

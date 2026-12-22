@@ -1,3 +1,6 @@
+import { messageOf } from "@/lib/errors";
+import { SYSTEM_PROMPT } from "@/lib/slimPrompt";
+
 // The model's languages. The rewrite must keep the prompt's language.
 const LANGUAGES = ["en", "de", "fr", "es", "ja"];
 
@@ -64,6 +67,7 @@ export class ModelLoader {
 
       this.session = await LanguageModel.create({
         ...OPTIONS,
+        initialPrompts: [{ role: "system", content: SYSTEM_PROMPT }],
         signal: controller.signal,
         monitor: (monitor) => {
           monitor.addEventListener("downloadprogress", ({ loaded }) => {
@@ -91,7 +95,6 @@ export class ModelLoader {
   }
 
   private fail(error: unknown): void {
-    const message = error instanceof Error ? error.message : String(error);
-    this.onChange({ kind: "error", message });
+    this.onChange({ kind: "error", message: messageOf(error) });
   }
 }
