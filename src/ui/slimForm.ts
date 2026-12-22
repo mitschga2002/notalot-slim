@@ -78,6 +78,8 @@ export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
   setText(els.status, statusOf(state));
 
   els.result.textContent = "text" in state ? state.text : "";
+  els.result.contentEditable =
+    state.kind === "done" ? "plaintext-only" : "false";
 
   keepFocus([els.submit, els.cancel], () => {
     els.submit.hidden = state.kind === "slimming";

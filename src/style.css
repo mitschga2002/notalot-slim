@@ -217,9 +217,13 @@ pre {
   font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  &[contenteditable="plaintext-only"] {
+    cursor: text;
+  }
 }
 
-section:has(> pre:empty) {
+section:has(> pre:empty):not(:focus-within) {
   display: none;
 }
 
@@ -330,6 +334,10 @@ dialog {
   }
 }
 
+body:has(dialog:modal) {
+  overflow: hidden;
+}
+
 a {
   color: inherit;
   text-underline-offset: 2px;
@@ -342,8 +350,7 @@ a {
 @media (prefers-reduced-motion: no-preference) {
   section,
   #slim-stats,
-  mark,
-  dialog {
+  mark {
     transition:
       opacity 250ms ease-out,
       translate 250ms ease-out;
@@ -356,6 +363,26 @@ a {
 
   mark {
     transition-delay: calc(sibling-index() * 80ms);
+  }
+
+  dialog {
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 250ms ease-out,
+      translate 250ms ease-out,
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+
+    &[open] {
+      opacity: 1;
+      translate: 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
   }
 
   #model-loading > span > span {
