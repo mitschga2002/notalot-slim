@@ -1,7 +1,7 @@
-export async function floatTool(
-  tool: HTMLElement,
-  onBack: () => void,
-): Promise<void> {
+import { messageOf } from "@/lib/errors";
+import { setText } from "@/ui/dom";
+
+async function floatTool(tool: HTMLElement, onBack: () => void): Promise<void> {
   const pip = await documentPictureInPicture.requestWindow({
     width: 420,
     height: 640,
@@ -21,5 +21,34 @@ export async function floatTool(
   pip.addEventListener("pagehide", () => {
     placeholder.replaceWith(tool);
     onBack();
+  });
+}
+
+export function setUpFloat(
+  button: HTMLButtonElement,
+  status: HTMLElement,
+  tool: HTMLElement,
+): void {
+  if (!("documentPictureInPicture" in window)) return;
+  button.hidden = false;
+
+  const showFloating = (floating: boolean) => {
+    button.setAttribute("aria-pressed", String(floating));
+    setText(status, floating ? "The tool is in a floating window." : "");
+  };
+
+  button.addEventListener("click", async () => {
+    const pip = documentPictureInPicture.window;
+    if (pip) return pip.close();
+
+    button.disabled = true;
+    try {
+      await floatTool(tool, () => showFloating(false));
+      showFloating(true);
+    } catch (error) {
+      setText(status, `Couldn't open the floating window: ${messageOf(error)}`);
+    } finally {
+      button.disabled = false;
+    }
   });
 }

@@ -50,6 +50,7 @@ export class ModelLoader {
 
   // A download needs a click, so call this from a click handler.
   async load(): Promise<void> {
+    if (this.controller) return;
     const controller = new AbortController();
     this.controller = controller;
     this.onChange({ kind: "checking" });

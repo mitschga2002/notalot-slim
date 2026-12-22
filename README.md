@@ -12,12 +12,13 @@ npm install
 npm run dev
 ```
 
-On the first visit, click "Download model". If the model is unavailable, see `chrome://on-device-internals`.
+On the first visit, click "Download model" and confirm. If the model is unavailable, see `chrome://on-device-internals`.
 
 ## APIs
 
 - [Prompt API](https://developer.chrome.com/docs/ai/prompt-api): downloads the model with progress, streams the short prompt (with Cancel) and counts the tokens.
 - [Document Picture-in-Picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture): the float button moves the tool into its own window. Closing that window moves it back.
+- [Dialog](https://developer.mozilla.org/docs/Web/HTML/Element/dialog): "how we count" opens a modal with the formula and the study, without JavaScript (`commandfor`, `closedby`). A second dialog confirms the large model download.
 
 ## Limits
 
@@ -29,6 +30,6 @@ On the first visit, click "Download model". If the model is unavailable, see `ch
 ## Demo
 
 1. Paste a long, polite prompt and press "Slim it" (or ⌘/Ctrl + Enter).
-2. Point out the savings and the token count.
+2. Point out the savings and the token count, then open "how we count".
 3. Copy the short prompt.
 4. Click the float button and use the tool next to a ChatGPT tab.

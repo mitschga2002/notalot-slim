@@ -1,19 +1,11 @@
 import "@/style.css";
 import { ModelLoader } from "@/lib/model";
 import { Slimmer } from "@/lib/slimmer";
-import { floatTool } from "@/ui/float";
+import { setUpCopy } from "@/ui/copy";
+import { find } from "@/ui/dom";
+import { setUpFloat } from "@/ui/float";
 import { renderModelStatus, type ModelStatusElements } from "@/ui/modelStatus";
-import {
-  renderSlimForm,
-  showStatus,
-  type SlimFormElements,
-} from "@/ui/slimForm";
-
-function find<T extends HTMLElement>(selector: string): T {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`Missing ${selector} in index.html`);
-  return element;
-}
+import { renderSlimForm, type SlimFormElements } from "@/ui/slimForm";
 
 const modelElements: ModelStatusElements = {
   section: find("#model"),
@@ -25,32 +17,53 @@ const modelElements: ModelStatusElements = {
   start: find<HTMLButtonElement>("#model-start"),
   cancel: find<HTMLButtonElement>("#model-cancel"),
 };
-const promptInput = find<HTMLTextAreaElement>("#slim-prompt");
 const slimElements: SlimFormElements = {
   status: find("#slim-status"),
   result: find("#slim-result"),
   submit: find<HTMLButtonElement>("#slim-submit"),
   cancel: find<HTMLButtonElement>("#slim-cancel"),
-  copy: find<HTMLButtonElement>("#slim-copy"),
   stats: find("#slim-stats"),
   saved: find("#slim-saved"),
   details: find("#slim-details"),
 };
+const slimForm = find<HTMLFormElement>("#slim-form");
+const promptInput = find<HTMLTextAreaElement>("#slim-prompt");
+const downloadDialog = find<HTMLDialogElement>("#download-dialog");
 
+// Model
+let needsDownload = false;
 const model = new ModelLoader((state) => {
+  needsDownload = state.kind === "idle" && !state.downloading;
   renderModelStatus(modelElements, state);
   slimElements.submit.disabled = state.kind !== "ready";
   if (state.kind === "ready") promptInput.focus();
 });
-modelElements.start.addEventListener("click", () => void model.load());
+
+// A new download is confirmed first, because it is large.
+modelElements.start.addEventListener("click", () => {
+  if (needsDownload) downloadDialog.showModal();
+  else void model.load();
+});
+downloadDialog.addEventListener("close", () => {
+  if (downloadDialog.returnValue === "download") void model.load();
+  downloadDialog.returnValue = "";
+});
 modelElements.cancel.addEventListener("click", () => model.cancel());
 void model.check();
 
+// Slimming
 const slimmer = new Slimmer((state) => renderSlimForm(slimElements, state));
-const slimForm = find<HTMLFormElement>("#slim-form");
 slimForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (model.session) void slimmer.run(model.session, promptInput.value);
+});
+slimElements.cancel.addEventListener("click", () => slimmer.cancel());
+
+// "required" lets a prompt of only spaces through.
+promptInput.addEventListener("input", () => {
+  promptInput.setCustomValidity(
+    promptInput.value.trim() ? "" : "Write a prompt first.",
+  );
 });
 promptInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -58,44 +71,15 @@ promptInput.addEventListener("keydown", (event) => {
     slimForm.requestSubmit();
   }
 });
-slimElements.cancel.addEventListener("click", () => slimmer.cancel());
-const copyLabel = find("#slim-copy span");
-function showCopied(copied: boolean): void {
-  slimElements.copy.toggleAttribute("data-copied", copied);
-  copyLabel.textContent = copied ? "Copied" : "Copy";
-}
 
-slimElements.copy.addEventListener("click", async () => {
-  try {
-    // The floating window has its own clipboard.
-    const view = slimElements.copy.ownerDocument.defaultView ?? window;
-    await view.navigator.clipboard.writeText(slimElements.result.textContent);
-    showStatus(slimElements, "Copied.");
-    showCopied(true);
-    setTimeout(() => showCopied(false), 2000);
-  } catch {
-    showStatus(
-      slimElements,
-      "Couldn't copy. Select the text and copy it yourself.",
-    );
-  }
-});
-
-const floatButton = find<HTMLButtonElement>("#float");
-const floatingNote = find("#floating-note");
-const tool = find("#tool");
-
-function showFloating(floating: boolean): void {
-  floatButton.setAttribute("aria-pressed", String(floating));
-  floatingNote.hidden = !floating;
-}
-
-if ("documentPictureInPicture" in window) {
-  floatButton.hidden = false;
-  floatButton.addEventListener("click", async () => {
-    const pip = documentPictureInPicture.window;
-    if (pip) return pip.close();
-    await floatTool(tool, () => showFloating(false));
-    showFloating(true);
-  });
-}
+setUpCopy(
+  find<HTMLButtonElement>("#slim-copy"),
+  find("#slim-copy span"),
+  slimElements.result,
+  slimElements.status,
+);
+setUpFloat(
+  find<HTMLButtonElement>("#float"),
+  find("#float-status"),
+  find("#tool"),
+);

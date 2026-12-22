@@ -39,6 +39,7 @@ export class Slimmer {
         this.onChange({ kind: "slimming", text });
       }
       text = text.trim();
+      if (!text) throw new Error("The model returned nothing. Try again.");
       const [before, after] = await Promise.all([
         countTokens(run, prompt, signal),
         countTokens(run, text, signal),

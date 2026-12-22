@@ -44,7 +44,7 @@
           </svg>
         </button>
       </header>
-      <p id="floating-note" hidden>The tool is in a floating window.</p>
+      <p id="float-status" role="status"></p>
 
       <div id="tool">
         <section id="model" aria-labelledby="model-heading">
@@ -129,15 +129,63 @@
             <p id="slim-saved"></p>
             <p id="slim-row">
               <span id="slim-details"></span>
-              <a href="https://arxiv.org/abs/2505.09598">how we count ↗</a>
-            </p>
-            <p>
-              Estimates per prompt. Tokens are counted by the on-device model;
-              cloud models count slightly differently. The footprint assumes
-              GPT-4o in ChatGPT and counts input tokens only.
+              <button
+                type="button"
+                commandfor="count-dialog"
+                command="show-modal"
+              >
+                how we count
+              </button>
             </p>
           </div>
         </section>
+
+        <dialog
+          id="count-dialog"
+          closedby="any"
+          aria-labelledby="count-heading"
+        >
+          <form method="dialog">
+            <h2 id="count-heading">How we count</h2>
+            <p>
+              The on-device model counts the tokens of your prompt and of the
+              slim prompt. The difference is what you save.
+            </p>
+            <p>
+              One ChatGPT query with GPT-4o uses 0.43 Wh of energy, 0.15 g of
+              CO₂e and 1.9 mL of water. Such a query has 100 input and 300
+              output tokens, and an output token costs 3.5 times an input token.
+              So one input token is 1/1150 of a query.
+            </p>
+            <p>
+              Estimates only: cloud models count tokens slightly differently,
+              and a shorter answer to a shorter prompt isn't counted.
+            </p>
+            <p>
+              <a href="https://arxiv.org/abs/2505.09598" target="_blank">
+                Jegham et al. (2025), How Hungry is AI? ↗
+              </a>
+            </p>
+            <button autofocus>Close</button>
+          </form>
+        </dialog>
+
+        <dialog
+          id="download-dialog"
+          closedby="any"
+          aria-labelledby="download-heading"
+        >
+          <form method="dialog">
+            <h2 id="download-heading">Download the model?</h2>
+            <p>
+              Chrome downloads its on-device model, Gemini Nano, once. It needs
+              at least 22 GB of free disk space. Your prompts then never leave
+              this computer.
+            </p>
+            <button value="cancel">Cancel</button>
+            <button type="submit" value="download">Download</button>
+          </form>
+        </dialog>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

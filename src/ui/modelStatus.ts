@@ -1,4 +1,5 @@
 import type { ModelState } from "@/lib/model";
+import { setText } from "@/ui/dom";
 import { keepFocus } from "@/ui/focus";
 
 export interface ModelStatusElements {
@@ -62,8 +63,7 @@ export function renderModelStatus(
   els.loading.hidden = !loading;
   els.section.hidden = loading || state.kind === "ready";
 
-  if (els.status.textContent !== current.message)
-    els.status.textContent = current.message;
+  setText(els.status, current.message);
 
   if (current.progress !== null) {
     els.progress.value = current.progress;

@@ -1,6 +1,7 @@
 import type { SlimState } from "@/lib/slimmer";
 import { footprintOfInputTokens } from "@/lib/footprint";
 import { savedTokens, type TokenCount } from "@/lib/tokens";
+import { setText } from "@/ui/dom";
 import { keepFocus } from "@/ui/focus";
 import glass from "@/assets/drawings/glass-light.svg";
 import cup from "@/assets/drawings/cup-light.svg";
@@ -11,13 +12,12 @@ export interface SlimFormElements {
   result: HTMLElement;
   submit: HTMLButtonElement;
   cancel: HTMLButtonElement;
-  copy: HTMLButtonElement;
   stats: HTMLElement;
   saved: HTMLElement;
   details: HTMLElement;
 }
 
-function messageOf(state: SlimState): string {
+function statusOf(state: SlimState): string {
   switch (state.kind) {
     case "idle":
       return "";
@@ -74,13 +74,8 @@ function detailsOf(tokens: TokenCount): string {
   return `${tokens.before} → ${tokens.after} tokens · ${change} · GPT-4o`;
 }
 
-// Unchanged text isn't set again, so screen readers don't repeat it.
-export function showStatus(els: SlimFormElements, message: string): void {
-  if (els.status.textContent !== message) els.status.textContent = message;
-}
-
 export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
-  showStatus(els, messageOf(state));
+  setText(els.status, statusOf(state));
 
   els.result.textContent = "text" in state ? state.text : "";
 
