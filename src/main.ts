@@ -33,6 +33,8 @@ const slimElements: SlimFormElements = {
   submit: find<HTMLButtonElement>("#slim-submit"),
   cancel: find<HTMLButtonElement>("#slim-cancel"),
   copy: find<HTMLButtonElement>("#slim-copy"),
+  stats: find("#slim-stats"),
+  statsList: find<HTMLDListElement>("#slim-stats dl"),
 };
 
 const model = new ModelLoader((state) => {

@@ -1,4 +1,5 @@
 import type { SlimState } from "@/lib/slimmer";
+import { savedTokens, type TokenCount } from "@/lib/tokens";
 import { keepFocus } from "@/ui/focus";
 
 export interface SlimFormElements {
@@ -7,6 +8,8 @@ export interface SlimFormElements {
   submit: HTMLButtonElement;
   cancel: HTMLButtonElement;
   copy: HTMLButtonElement;
+  stats: HTMLElement;
+  statsList: HTMLDListElement;
 }
 
 function messageOf(state: SlimState): string {
@@ -16,7 +19,7 @@ function messageOf(state: SlimState): string {
     case "slimming":
       return "Slimming…";
     case "done":
-      return state.shorter
+      return state.tokens.after < state.tokens.before
         ? "Done."
         : "Done, but the result isn't shorter than your prompt.";
     case "cancelled":
@@ -26,6 +29,21 @@ function messageOf(state: SlimState): string {
     case "error":
       return `Something went wrong: ${state.message}`;
   }
+}
+
+function statsOf(tokens: TokenCount): [string, string][] {
+  const saved = savedTokens(tokens);
+  return [
+    ["Tokens before", `≈ ${tokens.before}`],
+    ["Tokens after", `≈ ${tokens.after}`],
+    ["Saved", `≈ ${saved.tokens} (${saved.percent} %)`],
+  ];
+}
+
+function textElement(tag: "dt" | "dd", text: string): HTMLElement {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
 }
 
 // Only changes the live text when it differs, so screen readers don't repeat it.
@@ -44,4 +62,14 @@ export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
     els.cancel.hidden = state.kind !== "slimming";
   });
   els.copy.hidden = state.kind !== "done";
+
+  els.stats.hidden = state.kind !== "done";
+  if (state.kind === "done") {
+    els.statsList.replaceChildren(
+      ...statsOf(state.tokens).flatMap(([label, value]) => [
+        textElement("dt", label),
+        textElement("dd", value),
+      ]),
+    );
+  }
 }

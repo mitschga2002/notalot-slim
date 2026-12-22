@@ -1,10 +1,11 @@
 import { messageOf } from "@/lib/errors";
 import { toUserMessage } from "@/lib/slimPrompt";
+import { countTokens, type TokenCount } from "@/lib/tokens";
 
 export type SlimState =
   | { kind: "idle" }
   | { kind: "slimming"; text: string }
-  | { kind: "done"; text: string; shorter: boolean }
+  | { kind: "done"; text: string; tokens: TokenCount }
   | { kind: "cancelled"; text: string }
   | { kind: "too-long" }
   | { kind: "error"; message: string };
@@ -37,11 +38,11 @@ export class Slimmer {
         this.onChange({ kind: "slimming", text });
       }
       text = text.trim();
-      this.onChange({
-        kind: "done",
-        text,
-        shorter: text.length < prompt.trim().length,
-      });
+      const [before, after] = await Promise.all([
+        countTokens(run, prompt.trim(), signal),
+        countTokens(run, text, signal),
+      ]);
+      this.onChange({ kind: "done", text, tokens: { before, after } });
     } catch (error) {
       if (signal.aborted) this.onChange({ kind: "cancelled", text });
       else if (
