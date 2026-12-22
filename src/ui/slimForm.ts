@@ -1,4 +1,5 @@
 import type { SlimState } from "@/lib/slimmer";
+import { footprintOfInputTokens } from "@/lib/footprint";
 import { savedTokens, type TokenCount } from "@/lib/tokens";
 import { keepFocus } from "@/ui/focus";
 
@@ -31,12 +32,18 @@ function messageOf(state: SlimState): string {
   }
 }
 
+const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 });
+
 function statsOf(tokens: TokenCount): [string, string][] {
   const saved = savedTokens(tokens);
+  const footprint = footprintOfInputTokens(saved.tokens);
   return [
     ["Tokens before", `≈ ${tokens.before}`],
     ["Tokens after", `≈ ${tokens.after}`],
-    ["Saved", `≈ ${saved.tokens} (${saved.percent} %)`],
+    ["Tokens saved", `≈ ${saved.tokens} (${saved.percent} %)`],
+    ["Energy saved", `≈ ${number.format(footprint.energyWh * 1000)} mWh`],
+    ["CO₂ saved", `≈ ${number.format(footprint.carbonG * 1000)} mg CO₂e`],
+    ["Water saved", `≈ ${number.format(footprint.waterMl)} mL`],
   ];
 }
 
