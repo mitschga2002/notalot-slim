@@ -6,7 +6,7 @@ const OUTPUT_TOKEN_WEIGHT = 3.5;
 const SHARE_PER_INPUT_TOKEN =
   1 / (INPUT_TOKENS + OUTPUT_TOKEN_WEIGHT * OUTPUT_TOKENS);
 
-export interface Footprint {
+interface Footprint {
   energyWh: number;
   carbonG: number;
   waterMl: number;
