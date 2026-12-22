@@ -30,7 +30,6 @@ const slimForm = find<HTMLFormElement>("#slim-form");
 const promptInput = find<HTMLTextAreaElement>("#slim-prompt");
 const downloadDialog = find<HTMLDialogElement>("#download-dialog");
 
-// Model
 let needsDownload = false;
 const model = new ModelLoader((state) => {
   if (state.kind === "idle") needsDownload = !state.downloading;
@@ -40,7 +39,6 @@ const model = new ModelLoader((state) => {
   if (state.kind === "ready") promptInput.focus();
 });
 
-// A new download is confirmed first, because it is large.
 modelElements.start.addEventListener("click", () => {
   if (needsDownload) downloadDialog.showModal();
   else void model.load();
@@ -52,7 +50,6 @@ downloadDialog.addEventListener("close", () => {
 modelElements.cancel.addEventListener("click", () => model.cancel());
 void model.check();
 
-// Slimming
 const slimmer = new Slimmer((state) => renderSlimForm(slimElements, state));
 slimForm.addEventListener("submit", (event) => {
   event.preventDefault();
