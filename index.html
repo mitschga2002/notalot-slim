@@ -10,14 +10,44 @@
     <title>notalot slim</title>
   </head>
   <body>
-    <main id="app">
-      <h1>notalot slim</h1>
-      <p>Shorten your prompt before you send it.</p>
-      <button type="button" id="float" hidden>Float</button>
+    <main>
+      <header>
+        <div>
+          <h1>notalot slim</h1>
+          <p>Shorten your prompt before you send it.</p>
+        </div>
+        <button
+          type="button"
+          id="float"
+          aria-label="Floating window"
+          aria-pressed="false"
+          hidden
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <rect
+              x="12"
+              y="12"
+              width="6"
+              height="4"
+              rx="1"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      </header>
       <p id="floating-note" hidden>The tool is in a floating window.</p>
 
       <div id="tool">
-        <section aria-labelledby="model-heading">
+        <section id="model" aria-labelledby="model-heading">
           <h2 id="model-heading">On-device model</h2>
           <p id="model-status" role="status"></p>
           <div id="model-progress-box" hidden>
@@ -29,35 +59,44 @@
           <button type="button" id="model-start" hidden></button>
         </section>
 
-        <section aria-labelledby="slim-heading">
-          <h2 id="slim-heading">Your prompt</h2>
+        <section aria-labelledby="slim-label">
           <form id="slim-form">
-            <label for="slim-prompt">Prompt to shorten</label>
+            <label id="slim-label" for="slim-prompt">Your prompt</label>
             <textarea
               id="slim-prompt"
               name="prompt"
-              rows="8"
+              placeholder="Paste the prompt you'd send to ChatGPT. ⌘/Ctrl + Enter slims it."
               required
             ></textarea>
-            <button type="submit" id="slim-submit" disabled>Slim it</button>
+            <button
+              type="submit"
+              id="slim-submit"
+              aria-keyshortcuts="Meta+Enter Control+Enter"
+              disabled
+            >
+              Slim it
+            </button>
             <button type="button" id="slim-cancel" hidden>Cancel</button>
             <p id="slim-status" role="status"></p>
           </form>
         </section>
 
         <section aria-labelledby="result-heading">
-          <h2 id="result-heading">Slim prompt</h2>
-          <div id="slim-result" class="result"></div>
-          <button type="button" id="slim-copy" hidden>Copy</button>
+          <header>
+            <h2 id="result-heading">Slim prompt</h2>
+            <button type="button" id="slim-copy" hidden>Copy</button>
+          </header>
+          <pre id="slim-result"></pre>
           <div id="slim-stats" hidden>
-            <dl></dl>
+            <p id="slim-saved"></p>
+            <p id="slim-row">
+              <span id="slim-details"></span>
+              <a href="https://arxiv.org/abs/2505.09598">how we count ↗</a>
+            </p>
             <p>
               Estimates per prompt. Tokens are counted by the on-device model;
               cloud models count slightly differently. The footprint assumes
-              GPT-4o in ChatGPT and counts input tokens only. Source:
-              <a href="https://arxiv.org/abs/2505.09598">
-                Jegham et al. (2025), How Hungry is AI?
-              </a>
+              GPT-4o in ChatGPT and counts input tokens only.
             </p>
           </div>
         </section>

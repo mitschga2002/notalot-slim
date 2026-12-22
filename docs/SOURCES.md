@@ -38,3 +38,9 @@ one input token gets 1 / (100 + 3.5 × 300) = 1/1150 of the query's footprint.
 - Only input tokens count. A shorter prompt may also get a shorter answer,
   which is not included.
 - Other models, providers and regions differ, often by several times.
+
+## Design
+
+Colours, chips and drawings follow notalot's Figma file ("notalot", page
+"App · 960 × 740", Home screen sentence). `src/assets/drawings/*-light.svg` are
+copied unchanged from notalot's `src/assets/drawings/`.

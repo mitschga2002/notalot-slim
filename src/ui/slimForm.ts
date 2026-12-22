@@ -2,6 +2,9 @@ import type { SlimState } from "@/lib/slimmer";
 import { footprintOfInputTokens } from "@/lib/footprint";
 import { savedTokens, type TokenCount } from "@/lib/tokens";
 import { keepFocus } from "@/ui/focus";
+import glass from "@/assets/drawings/glass-light.svg";
+import cup from "@/assets/drawings/cup-light.svg";
+import tree from "@/assets/drawings/tree-light.svg";
 
 export interface SlimFormElements {
   status: HTMLElement;
@@ -10,7 +13,8 @@ export interface SlimFormElements {
   cancel: HTMLButtonElement;
   copy: HTMLButtonElement;
   stats: HTMLElement;
-  statsList: HTMLDListElement;
+  saved: HTMLElement;
+  details: HTMLElement;
 }
 
 function messageOf(state: SlimState): string {
@@ -34,23 +38,40 @@ function messageOf(state: SlimState): string {
 
 const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 });
 
-function statsOf(tokens: TokenCount): [string, string][] {
+// A number in a chip, like notalot's home screen.
+function chip(text: string, drawing?: string): HTMLElement {
+  const mark = document.createElement("mark");
+  mark.textContent = text;
+  if (drawing) {
+    const image = document.createElement("img");
+    image.src = drawing;
+    image.alt = "";
+    mark.append(image);
+  }
+  return mark;
+}
+
+function savedSentence(tokens: TokenCount): (string | HTMLElement)[] {
   const saved = savedTokens(tokens);
+  if (saved.tokens <= 0) return ["No tokens saved."];
+
   const footprint = footprintOfInputTokens(saved.tokens);
   return [
-    ["Tokens before", `≈ ${tokens.before}`],
-    ["Tokens after", `≈ ${tokens.after}`],
-    ["Tokens saved", `≈ ${saved.tokens} (${saved.percent} %)`],
-    ["Energy saved", `≈ ${number.format(footprint.energyWh * 1000)} mWh`],
-    ["CO₂ saved", `≈ ${number.format(footprint.carbonG * 1000)} mg CO₂e`],
-    ["Water saved", `≈ ${number.format(footprint.waterMl)} mL`],
+    "Saved ",
+    chip(String(saved.tokens)),
+    " tokens, ",
+    chip(`${number.format(footprint.waterMl)} mL`, glass),
+    " of water, ",
+    chip(`${number.format(footprint.energyWh * 1000)} mWh`, cup),
+    " of energy and ",
+    chip(`${number.format(footprint.carbonG * 1000)} mg`, tree),
+    " of CO₂e.",
   ];
 }
 
-function textElement(tag: "dt" | "dd", text: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  return element;
+function detailsOf(tokens: TokenCount): string {
+  const { percent } = savedTokens(tokens);
+  return `${tokens.before} → ${tokens.after} tokens · ${percent} % fewer · GPT-4o`;
 }
 
 // Only changes the live text when it differs, so screen readers don't repeat it.
@@ -72,11 +93,7 @@ export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
 
   els.stats.hidden = state.kind !== "done";
   if (state.kind === "done") {
-    els.statsList.replaceChildren(
-      ...statsOf(state.tokens).flatMap(([label, value]) => [
-        textElement("dt", label),
-        textElement("dd", value),
-      ]),
-    );
+    els.saved.replaceChildren(...savedSentence(state.tokens));
+    els.details.textContent = detailsOf(state.tokens);
   }
 }

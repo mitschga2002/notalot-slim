@@ -20,6 +20,7 @@ export class Slimmer {
   }
 
   async run(session: LanguageModel, prompt: string): Promise<void> {
+    if (this.controller) return; // already running
     const controller = new AbortController();
     this.controller = controller;
     const { signal } = controller;

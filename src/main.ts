@@ -16,6 +16,7 @@ function find<T extends HTMLElement>(selector: string): T {
 }
 
 const modelElements: ModelStatusElements = {
+  section: find("#model"),
   status: find("#model-status"),
   progressBox: find("#model-progress-box"),
   progress: find<HTMLProgressElement>("#model-progress"),
@@ -31,7 +32,8 @@ const slimElements: SlimFormElements = {
   cancel: find<HTMLButtonElement>("#slim-cancel"),
   copy: find<HTMLButtonElement>("#slim-copy"),
   stats: find("#slim-stats"),
-  statsList: find<HTMLDListElement>("#slim-stats dl"),
+  saved: find("#slim-saved"),
+  details: find("#slim-details"),
 };
 
 const model = new ModelLoader((state) => {
@@ -44,9 +46,17 @@ modelElements.cancel.addEventListener("click", () => model.cancel());
 void model.check();
 
 const slimmer = new Slimmer((state) => renderSlimForm(slimElements, state));
-find<HTMLFormElement>("#slim-form").addEventListener("submit", (event) => {
+const slimForm = find<HTMLFormElement>("#slim-form");
+slimForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (model.session) void slimmer.run(model.session, promptInput.value);
+});
+// ⌘/Ctrl + Enter slims. requestSubmit() still checks that the prompt isn't empty.
+promptInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    slimForm.requestSubmit();
+  }
 });
 slimElements.cancel.addEventListener("click", () => slimmer.cancel());
 slimElements.copy.addEventListener("click", async () => {
@@ -68,7 +78,7 @@ const floatingNote = find("#floating-note");
 const tool = find("#tool");
 
 function showFloating(floating: boolean): void {
-  floatButton.textContent = floating ? "Bring back" : "Float";
+  floatButton.setAttribute("aria-pressed", String(floating));
   floatingNote.hidden = !floating;
 }
 

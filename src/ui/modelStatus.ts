@@ -2,6 +2,7 @@ import type { ModelState } from "@/lib/model";
 import { keepFocus } from "@/ui/focus";
 
 export interface ModelStatusElements {
+  section: HTMLElement;
   status: HTMLElement;
   progressBox: HTMLElement;
   progress: HTMLProgressElement;
@@ -60,6 +61,8 @@ export function renderModelStatus(
   state: ModelState,
 ): void {
   const current = viewOf(state);
+  // Once the model is ready there is nothing to show.
+  els.section.hidden = state.kind === "ready";
 
   // Only change the live text when it differs, so screen readers don't repeat it.
   if (els.status.textContent !== current.message)
