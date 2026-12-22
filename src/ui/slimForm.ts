@@ -6,6 +6,7 @@ export interface SlimFormElements {
   result: HTMLElement;
   submit: HTMLButtonElement;
   cancel: HTMLButtonElement;
+  copy: HTMLButtonElement;
 }
 
 function messageOf(state: SlimState): string {
@@ -15,7 +16,9 @@ function messageOf(state: SlimState): string {
     case "slimming":
       return "Slimming…";
     case "done":
-      return "Done.";
+      return state.shorter
+        ? "Done."
+        : "Done, but the result isn't shorter than your prompt.";
     case "cancelled":
       return "Cancelled.";
     case "too-long":
@@ -25,10 +28,13 @@ function messageOf(state: SlimState): string {
   }
 }
 
-export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
-  const message = messageOf(state);
-  // Only change the live text when it differs, so screen readers don't repeat it.
+// Only changes the live text when it differs, so screen readers don't repeat it.
+export function showStatus(els: SlimFormElements, message: string): void {
   if (els.status.textContent !== message) els.status.textContent = message;
+}
+
+export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
+  showStatus(els, messageOf(state));
 
   // Model output goes in as text, never as HTML.
   els.result.textContent = "text" in state ? state.text : "";
@@ -37,4 +43,5 @@ export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
     els.submit.hidden = state.kind === "slimming";
     els.cancel.hidden = state.kind !== "slimming";
   });
+  els.copy.hidden = state.kind !== "done";
 }

@@ -4,7 +4,11 @@ import { ModelLoader } from "@/lib/model";
 import { Slimmer } from "@/lib/slimmer";
 import { renderSupportList } from "@/ui/supportList";
 import { renderModelStatus, type ModelStatusElements } from "@/ui/modelStatus";
-import { renderSlimForm, type SlimFormElements } from "@/ui/slimForm";
+import {
+  renderSlimForm,
+  showStatus,
+  type SlimFormElements,
+} from "@/ui/slimForm";
 
 function find<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -28,6 +32,7 @@ const slimElements: SlimFormElements = {
   result: find("#slim-result"),
   submit: find<HTMLButtonElement>("#slim-submit"),
   cancel: find<HTMLButtonElement>("#slim-cancel"),
+  copy: find<HTMLButtonElement>("#slim-copy"),
 };
 
 const model = new ModelLoader((state) => {
@@ -45,3 +50,14 @@ find<HTMLFormElement>("#slim-form").addEventListener("submit", (event) => {
   if (model.session) void slimmer.run(model.session, promptInput.value);
 });
 slimElements.cancel.addEventListener("click", () => slimmer.cancel());
+slimElements.copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(slimElements.result.textContent);
+    showStatus(slimElements, "Copied.");
+  } catch {
+    showStatus(
+      slimElements,
+      "Couldn't copy. Select the text and copy it yourself.",
+    );
+  }
+});
