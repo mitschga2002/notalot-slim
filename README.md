@@ -20,13 +20,6 @@ On the first visit, click "Download model" and confirm. If the model is unavaila
 - [Document Picture-in-Picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture): the float button moves the tool into its own window. Closing that window moves it back.
 - [Dialog](https://developer.mozilla.org/docs/Web/HTML/Element/dialog): "how we count" opens a modal with the formula and the study, without JavaScript (`commandfor`, `closedby`). A second dialog confirms the large model download.
 
-## Limits
-
-- Estimates only. The on-device model counts the tokens; cloud models count slightly differently.
-- The footprint assumes GPT-4o in ChatGPT and counts input tokens only. Sources: [docs/SOURCES.md](docs/SOURCES.md).
-- The small model sometimes drops a name or date, and rarely returns garbled text. Try again.
-- Languages: English, German, French, Spanish and Japanese.
-
 ## Demo
 
 1. Paste a long, polite prompt and press "Slim it" (or ⌘/Ctrl + Enter).

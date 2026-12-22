@@ -1,4 +1,3 @@
-// GPT-4o in ChatGPT, one "Short" query (Jegham et al. 2025). See docs/SOURCES.md.
 const QUERY = { energyWh: 0.42693, carbonG: 0.14546, waterMl: 1.94335 };
 const INPUT_TOKENS = 100;
 const OUTPUT_TOKENS = 300;
