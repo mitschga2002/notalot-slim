@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "paths": { "@/*": ["./src/*"] },
-    "types": ["vite/client"],
+    "types": ["vite/client", "dom-chromium-ai"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,

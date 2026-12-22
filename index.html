@@ -13,6 +13,18 @@
     <main id="app">
       <h1>notalot slim</h1>
       <p>Shorten your prompt before you send it.</p>
+      <section aria-labelledby="model-heading">
+        <h2 id="model-heading">On-device model</h2>
+        <p id="model-status" role="status"></p>
+        <div id="model-progress-box" hidden>
+          <label for="model-progress">Model progress</label>
+          <progress id="model-progress" max="1"></progress>
+          <span id="model-percent"></span>
+          <button type="button" id="model-cancel">Cancel</button>
+        </div>
+        <button type="button" id="model-start" hidden></button>
+      </section>
+
       <section aria-labelledby="support-heading">
         <h2 id="support-heading">Browser support</h2>
         <ul id="support"></ul>

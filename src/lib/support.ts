@@ -3,10 +3,9 @@ export interface ApiSupport {
   supported: boolean;
 }
 
-// Checks if the browser has both APIs.
+// The Prompt API is checked in model.ts.
 export function checkSupport(scope: object): ApiSupport[] {
   return [
-    { name: "Prompt API", supported: "LanguageModel" in scope },
     {
       name: "Document Picture-in-Picture",
       supported: "documentPictureInPicture" in scope,
