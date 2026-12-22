@@ -13,50 +13,55 @@
     <main id="app">
       <h1>notalot slim</h1>
       <p>Shorten your prompt before you send it.</p>
-      <section aria-labelledby="model-heading">
-        <h2 id="model-heading">On-device model</h2>
-        <p id="model-status" role="status"></p>
-        <div id="model-progress-box" hidden>
-          <label for="model-progress">Model progress</label>
-          <progress id="model-progress" max="1"></progress>
-          <span id="model-percent"></span>
-          <button type="button" id="model-cancel">Cancel</button>
-        </div>
-        <button type="button" id="model-start" hidden></button>
-      </section>
+      <button type="button" id="float" hidden>Float</button>
+      <p id="floating-note" hidden>The tool is in a floating window.</p>
 
-      <section aria-labelledby="slim-heading">
-        <h2 id="slim-heading">Your prompt</h2>
-        <form id="slim-form">
-          <label for="slim-prompt">Prompt to shorten</label>
-          <textarea id="slim-prompt" name="prompt" rows="8" required></textarea>
-          <button type="submit" id="slim-submit" disabled>Slim it</button>
-          <button type="button" id="slim-cancel" hidden>Cancel</button>
-          <p id="slim-status" role="status"></p>
-        </form>
-      </section>
+      <div id="tool">
+        <section aria-labelledby="model-heading">
+          <h2 id="model-heading">On-device model</h2>
+          <p id="model-status" role="status"></p>
+          <div id="model-progress-box" hidden>
+            <label for="model-progress">Model progress</label>
+            <progress id="model-progress" max="1"></progress>
+            <span id="model-percent"></span>
+            <button type="button" id="model-cancel">Cancel</button>
+          </div>
+          <button type="button" id="model-start" hidden></button>
+        </section>
 
-      <section aria-labelledby="result-heading">
-        <h2 id="result-heading">Slim prompt</h2>
-        <div id="slim-result" class="result"></div>
-        <button type="button" id="slim-copy" hidden>Copy</button>
-        <div id="slim-stats" hidden>
-          <dl></dl>
-          <p>
-            Estimates per prompt. Tokens are counted by the on-device model;
-            cloud models count slightly differently. The footprint assumes
-            GPT-4o in ChatGPT and counts input tokens only. Source:
-            <a href="https://arxiv.org/abs/2505.09598"
-              >Jegham et al. (2025), How Hungry is AI?</a
-            >
-          </p>
-        </div>
-      </section>
+        <section aria-labelledby="slim-heading">
+          <h2 id="slim-heading">Your prompt</h2>
+          <form id="slim-form">
+            <label for="slim-prompt">Prompt to shorten</label>
+            <textarea
+              id="slim-prompt"
+              name="prompt"
+              rows="8"
+              required
+            ></textarea>
+            <button type="submit" id="slim-submit" disabled>Slim it</button>
+            <button type="button" id="slim-cancel" hidden>Cancel</button>
+            <p id="slim-status" role="status"></p>
+          </form>
+        </section>
 
-      <section aria-labelledby="support-heading">
-        <h2 id="support-heading">Browser support</h2>
-        <ul id="support"></ul>
-      </section>
+        <section aria-labelledby="result-heading">
+          <h2 id="result-heading">Slim prompt</h2>
+          <div id="slim-result" class="result"></div>
+          <button type="button" id="slim-copy" hidden>Copy</button>
+          <div id="slim-stats" hidden>
+            <dl></dl>
+            <p>
+              Estimates per prompt. Tokens are counted by the on-device model;
+              cloud models count slightly differently. The footprint assumes
+              GPT-4o in ChatGPT and counts input tokens only. Source:
+              <a href="https://arxiv.org/abs/2505.09598">
+                Jegham et al. (2025), How Hungry is AI?
+              </a>
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

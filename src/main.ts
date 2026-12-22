@@ -1,8 +1,7 @@
 import "@/style.css";
-import { checkSupport } from "@/lib/support";
 import { ModelLoader } from "@/lib/model";
 import { Slimmer } from "@/lib/slimmer";
-import { renderSupportList } from "@/ui/supportList";
+import { floatTool } from "@/ui/float";
 import { renderModelStatus, type ModelStatusElements } from "@/ui/modelStatus";
 import {
   renderSlimForm,
@@ -15,8 +14,6 @@ function find<T extends HTMLElement>(selector: string): T {
   if (!element) throw new Error(`Missing ${selector} in index.html`);
   return element;
 }
-
-renderSupportList(find<HTMLUListElement>("#support"), checkSupport(window));
 
 const modelElements: ModelStatusElements = {
   status: find("#model-status"),
@@ -54,7 +51,9 @@ find<HTMLFormElement>("#slim-form").addEventListener("submit", (event) => {
 slimElements.cancel.addEventListener("click", () => slimmer.cancel());
 slimElements.copy.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(slimElements.result.textContent);
+    // Only the focused window may copy, which may be the floating one.
+    const view = slimElements.copy.ownerDocument.defaultView ?? window;
+    await view.navigator.clipboard.writeText(slimElements.result.textContent);
     showStatus(slimElements, "Copied.");
   } catch {
     showStatus(
@@ -63,3 +62,22 @@ slimElements.copy.addEventListener("click", async () => {
     );
   }
 });
+
+const floatButton = find<HTMLButtonElement>("#float");
+const floatingNote = find("#floating-note");
+const tool = find("#tool");
+
+function showFloating(floating: boolean): void {
+  floatButton.textContent = floating ? "Bring back" : "Float";
+  floatingNote.hidden = !floating;
+}
+
+if ("documentPictureInPicture" in window) {
+  floatButton.hidden = false;
+  floatButton.addEventListener("click", async () => {
+    const pip = documentPictureInPicture.window;
+    if (pip) return pip.close();
+    await floatTool(tool, () => showFloating(false));
+    showFloating(true);
+  });
+}
