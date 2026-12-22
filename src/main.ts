@@ -33,7 +33,8 @@ const downloadDialog = find<HTMLDialogElement>("#download-dialog");
 // Model
 let needsDownload = false;
 const model = new ModelLoader((state) => {
-  needsDownload = state.kind === "idle" && !state.downloading;
+  if (state.kind === "idle") needsDownload = !state.downloading;
+  if (state.kind === "ready") needsDownload = false;
   renderModelStatus(modelElements, state);
   slimElements.submit.disabled = state.kind !== "ready";
   if (state.kind === "ready") promptInput.focus();

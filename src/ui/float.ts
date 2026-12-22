@@ -19,6 +19,11 @@ async function floatTool(tool: HTMLElement, onBack: () => void): Promise<void> {
   pip.document.body.append(tool);
 
   pip.addEventListener("pagehide", () => {
+    for (const dialog of tool.querySelectorAll<HTMLDialogElement>(
+      "dialog[open]",
+    )) {
+      dialog.close();
+    }
     placeholder.replaceWith(tool);
     onBack();
   });
