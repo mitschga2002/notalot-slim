@@ -3,6 +3,7 @@ import { keepFocus } from "@/ui/focus";
 
 export interface ModelStatusElements {
   section: HTMLElement;
+  loading: HTMLElement;
   status: HTMLElement;
   progressBox: HTMLElement;
   progress: HTMLProgressElement;
@@ -13,8 +14,8 @@ export interface ModelStatusElements {
 
 interface View {
   message: string;
-  // null hides the progress bar, "unknown" shows it without a value.
-  progress: number | "unknown" | null;
+  // Download progress from 0 to 1, null hides the bar.
+  progress: number | null;
   // Label of the start button, null hides it.
   start: string | null;
 }
@@ -46,7 +47,7 @@ function viewOf(state: ModelState): View {
     case "downloading":
       return view("Downloading the model…", null, state.loaded);
     case "loading":
-      return view("Loading the model…", null, "unknown");
+      return view("Loading the model…");
     case "ready":
       return view("Model ready.");
     case "cancelled":
@@ -61,19 +62,19 @@ export function renderModelStatus(
   state: ModelState,
 ): void {
   const current = viewOf(state);
+  // While checking and loading, only the small row by "Slim it" shows.
   // Once the model is ready there is nothing to show.
-  els.section.hidden = state.kind === "ready";
+  const loading = state.kind === "checking" || state.kind === "loading";
+  els.loading.hidden = !loading;
+  els.section.hidden = loading || state.kind === "ready";
 
   // Only change the live text when it differs, so screen readers don't repeat it.
   if (els.status.textContent !== current.message)
     els.status.textContent = current.message;
 
-  if (typeof current.progress === "number") {
+  if (current.progress !== null) {
     els.progress.value = current.progress;
     els.percent.textContent = `${Math.round(current.progress * 100)} %`;
-  } else {
-    els.progress.removeAttribute("value");
-    els.percent.textContent = "";
   }
 
   keepFocus([els.start, els.cancel], () => {

@@ -71,7 +71,8 @@ function savedSentence(tokens: TokenCount): (string | HTMLElement)[] {
 
 function detailsOf(tokens: TokenCount): string {
   const { percent } = savedTokens(tokens);
-  return `${tokens.before} → ${tokens.after} tokens · ${percent} % fewer · GPT-4o`;
+  const change = percent >= 0 ? `${percent} % fewer` : `${-percent} % more`;
+  return `${tokens.before} → ${tokens.after} tokens · ${change} · GPT-4o`;
 }
 
 // Only changes the live text when it differs, so screen readers don't repeat it.
@@ -89,7 +90,6 @@ export function renderSlimForm(els: SlimFormElements, state: SlimState): void {
     els.submit.hidden = state.kind === "slimming";
     els.cancel.hidden = state.kind !== "slimming";
   });
-  els.copy.hidden = state.kind !== "done";
 
   els.stats.hidden = state.kind !== "done";
   if (state.kind === "done") {

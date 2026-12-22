@@ -17,6 +17,7 @@ function find<T extends HTMLElement>(selector: string): T {
 
 const modelElements: ModelStatusElements = {
   section: find("#model"),
+  loading: find("#model-loading"),
   status: find("#model-status"),
   progressBox: find("#model-progress-box"),
   progress: find<HTMLProgressElement>("#model-progress"),
@@ -59,12 +60,21 @@ promptInput.addEventListener("keydown", (event) => {
   }
 });
 slimElements.cancel.addEventListener("click", () => slimmer.cancel());
+// The status sits by "Slim it", so the button shows a check for 2 seconds too.
+const copyLabel = find("#slim-copy span");
+function showCopied(copied: boolean): void {
+  slimElements.copy.toggleAttribute("data-copied", copied);
+  copyLabel.textContent = copied ? "Copied" : "Copy";
+}
+
 slimElements.copy.addEventListener("click", async () => {
   try {
     // Only the focused window may copy, which may be the floating one.
     const view = slimElements.copy.ownerDocument.defaultView ?? window;
     await view.navigator.clipboard.writeText(slimElements.result.textContent);
     showStatus(slimElements, "Copied.");
+    showCopied(true);
+    setTimeout(() => showCopied(false), 2000);
   } catch {
     showStatus(
       slimElements,

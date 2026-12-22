@@ -51,8 +51,11 @@
           <h2 id="model-heading">On-device model</h2>
           <p id="model-status" role="status"></p>
           <div id="model-progress-box" hidden>
-            <label for="model-progress">Model progress</label>
-            <progress id="model-progress" max="1"></progress>
+            <progress
+              id="model-progress"
+              max="1"
+              aria-label="Download progress"
+            ></progress>
             <span id="model-percent"></span>
             <button type="button" id="model-cancel">Cancel</button>
           </div>
@@ -77,17 +80,52 @@
               Slim it
             </button>
             <button type="button" id="slim-cancel" hidden>Cancel</button>
+            <p id="model-loading" role="status" hidden>
+              <span aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              Loading model…
+            </p>
             <p id="slim-status" role="status"></p>
           </form>
         </section>
 
         <section aria-labelledby="result-heading">
-          <header>
-            <h2 id="result-heading">Slim prompt</h2>
-            <button type="button" id="slim-copy" hidden>Copy</button>
-          </header>
+          <h2 id="result-heading">Slim prompt</h2>
           <pre id="slim-result"></pre>
           <div id="slim-stats" hidden>
+            <button type="button" id="slim-copy">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path
+                  d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
+                />
+              </svg>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12l5 5L19 7" />
+              </svg>
+              <span>Copy</span>
+            </button>
             <p id="slim-saved"></p>
             <p id="slim-row">
               <span id="slim-details"></span>
